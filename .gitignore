@@ -1,4 +1,11 @@
-
 node_modules/
 backend/node_modules/
 frontend/node_modules/
+frontend/dist/
+
+# Gizli bilgiler ve yerel veriler
+.env
+backend/.env
+backend/prisma/*.db
+backend/prisma/*.db-journal
+backend/uploads/

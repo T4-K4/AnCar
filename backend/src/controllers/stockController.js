@@ -1,4 +1,5 @@
 import prisma from '../config/db.js';
+import { storedPath } from '../middleware/uploadMiddleware.js';
 
 // 1. Yeni Depo Oluştur (Oto Deposu, Motor Deposu vb.)
 export const createWarehouse = async (req, res) => {
@@ -35,7 +36,7 @@ export const getAllWarehousesWithShelves = async (req, res) => {
 export const addPartToStock = async (req, res) => {
   try {
     const { warehouseId, name, vehicleType, partCode, quantity, unitPrice } = req.body;
-    const photoUrl = req.file ? req.file.filename : null;
+    const photoUrl = storedPath(req.file);
 
     if (!warehouseId || !name || !vehicleType || !partCode) {
       return res.status(400).json({ message: 'Lütfen zorunlu alanları eksiksiz doldurun!' });
@@ -153,7 +154,7 @@ export const updatePart = async (req, res) => {
     };
 
     if (req.file) {
-      updateData.photoUrl = req.file.filename;
+      updateData.photoUrl = storedPath(req.file);
     }
 
     const updated = await prisma.part.update({

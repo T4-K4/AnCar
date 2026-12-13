@@ -6,7 +6,7 @@ export const getAllStaff = async (req, res) => {
   try {
     const staff = await prisma.user.findMany({
       where: {
-        role: { in: ['TECHNICIAN', 'STAFF', 'USTA'] }
+        role: 'TECHNICIAN'
       },
       select: {
         id: true,
@@ -121,16 +121,18 @@ export const updateStaff = async (req, res) => {
   }
 };
 
-// Personel Sil (İşten Çıkar)
+// Personel İşten Çıkar
+// Kayıt silinmez, pasife alınır. Böylece geçmiş araç ve transfer kayıtları bozulmaz.
 export const deleteStaff = async (req, res) => {
   try {
     const { id } = req.params;
 
-    await prisma.user.delete({
-      where: { id }
+    await prisma.user.update({
+      where: { id },
+      data: { isActive: false }
     });
 
-    return res.status(200).json({ success: true, message: 'Personel sistemden silindi.' });
+    return res.status(200).json({ success: true, message: 'Personel pasife alındı.' });
   } catch (error) {
     console.error('deleteStaff Error:', error);
     return res.status(500).json({ success: false, message: error.message });

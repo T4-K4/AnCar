@@ -1,3 +1,4 @@
+import { TechnicianDashboard } from './pages/TechnicianDashboard';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -5,6 +6,12 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { ManagerDashboard } from './pages/ManagerDashboard';
 import { CustomerDashboard } from './pages/CustomerDashboard';
+
+const homePathFor = (role) => {
+  if (role === 'MANAGER') return '/manager';
+  // buraya: rol TECHNICIAN ise '/technician' döndür
+  return '/customer';
+};
 
 function AppRoutes() {
   const auth = useAuth();
@@ -38,6 +45,10 @@ function AppRoutes() {
       <Route 
         path="/customer/*" 
         element={user?.role === 'CUSTOMER' ? <CustomerDashboard /> : <Navigate to="/login" replace />} 
+      />
+       <Route 
+        path="/technician/*" 
+        element={user?.role === 'TECHNICIAN' ? <TechnicianDashboard /> : <Navigate to="/login" replace />} 
       />
       <Route 
         path="*" 

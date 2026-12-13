@@ -13,6 +13,11 @@ import reportRoutes from './routes/reportRoutes.js';
 
 dotenv.config();
 
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET tanımlı değil. backend/.env dosyasını kontrol et.');
+  process.exit(1);
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -33,9 +38,8 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-// Statik Yükleme Klasörünü Dışarı Aç (Hem kök uploads hem de src altındakileri destekler)
+// Yüklenen fotoğrafları dışarı aç
 app.use('/uploads', express.static(uploadsDir));
-app.use('/uploads', express.static(path.resolve('uploads')));
 
 // Test & Sağlık Kontrolü
 app.get('/api/health', (req, res) => {

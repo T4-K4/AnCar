@@ -1,4 +1,5 @@
 import prisma from '../config/db.js';
+import { storedPath } from '../middleware/uploadMiddleware.js';
 
 export const getAllVehicles = async (req, res) => {
   try {
@@ -41,10 +42,10 @@ export const registerVehicle = async (req, res) => {
     } = req.body;
 
     const files = req.files || {};
-    const photoFront = files.photoFront ? files.photoFront[0].filename : '';
-    const photoBack = files.photoBack ? files.photoBack[0].filename : '';
-    const photoRight = files.photoRight ? files.photoRight[0].filename : '';
-    const photoLeft = files.photoLeft ? files.photoLeft[0].filename : '';
+    const photoFront = storedPath(files.photoFront?.[0]) || '';
+    const photoBack = storedPath(files.photoBack?.[0]) || '';
+    const photoRight = storedPath(files.photoRight?.[0]) || '';
+    const photoLeft = storedPath(files.photoLeft?.[0]) || '';
 
     const cleanPlate = (plate || '').replace(/\s+/g, '').toUpperCase();
 

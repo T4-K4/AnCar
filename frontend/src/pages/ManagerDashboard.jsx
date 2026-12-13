@@ -200,7 +200,7 @@ export const ManagerDashboard = () => {
       theme: 'emerald-neon',
       details: [
         { name: 'Brüt Servis Cirosu', count: '+', total: `${Number(reportData?.finance?.gross || 0).toLocaleString('tr-TR')} ₺` },
-        { name: 'Parça ve Giderler', count: '-', total: `${Number((reportData?.finance?.parts || 0) * 0.7).toLocaleString('tr-TR')} ₺` },
+        { name: 'Parça Satışları', count: '-', total: `${Number(reportData?.finance?.parts || 0).toLocaleString('tr-TR')} ₺` },
         { name: 'Dükkana Kalan Net Bakiye', count: 'Net', total: `${Number(reportData?.finance?.net || 0).toLocaleString('tr-TR')} ₺` }
       ]
     },

@@ -1,18 +1,21 @@
 import express from 'express';
-import { 
-  getAllStaff, 
-  createStaff, 
-  updateStaff, 
-  deleteStaff 
+import {
+  getAllStaff,
+  createStaff,
+  updateStaff,
+  deleteStaff
 } from '../controllers/staffController.js';
-import { verifyToken } from '../middleware/authMiddleware.js';
+import { authGuard } from '../middleware/authGuard.js';
+import { roleGuard } from '../middleware/roleGuard.js';
 
 const router = express.Router();
 
-// Tüm rotalar oturum kontrolüyle çalışır
-router.get('/', verifyToken, getAllStaff);
-router.post('/', verifyToken, createStaff);
-router.put('/:id', verifyToken, updateStaff);
-router.delete('/:id', verifyToken, deleteStaff);
+router.use(authGuard);
+
+// Ustalar da listeyi görebilir (araç transferi için), değişiklikleri sadece müdür yapar
+router.get('/', roleGuard('MANAGER', 'TECHNICIAN'), getAllStaff);
+router.post('/', roleGuard('MANAGER'), createStaff);
+router.put('/:id', roleGuard('MANAGER'), updateStaff);
+router.delete('/:id', roleGuard('MANAGER'), deleteStaff);
 
 export default router;

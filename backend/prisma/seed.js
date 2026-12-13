@@ -1,36 +1,31 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Müdür hesabı kontrol ediliyor ve oluşturuluyor...');
+  // Müdür bilgileri koddan değil .env dosyasından okunur
+  const studentId = process.env.MANAGER_STUDENT_ID;
+  const password = process.env.MANAGER_PASSWORD;
+  const fullName = process.env.MANAGER_FULLNAME || 'AnCar Müdür';
 
-  // İstediğin kullanıcı adı ve şifreyi buraya yaz (Örn: 220101001 / AnCar2026!)
-  const studentId = '24453432';
-  const password = '1313.Talha';
+  if (!studentId || !password) {
+    throw new Error('.env içinde MANAGER_STUDENT_ID ve MANAGER_PASSWORD tanımlı olmalı.');
+  }
 
   const passwordHash = await bcrypt.hash(password, 10);
 
-  // Varsa eskileri temizle
-  await prisma.user.deleteMany({
-    where: { studentId: studentId }
+  // Hesap varsa şifresini günceller, yoksa oluşturur
+  const manager = await prisma.user.upsert({
+    where: { studentId },
+    update: { passwordHash, fullName, isActive: true },
+    create: { role: 'MANAGER', studentId, fullName, passwordHash, isActive: true }
   });
 
-  // Yeni müdür kaydı oluştur
-  const manager = await prisma.user.create({
-    data: {
-      role: 'MANAGER',
-      studentId: studentId,
-      fullName: 'Muhammed Talha Karadaş',
-      passwordHash: passwordHash,
-      isActive: true
-    }
-  });
-
-  console.log('✅ Müdür hesabı hazır:');
-  console.log('Kullanıcı Adı :', manager.studentId);
-  console.log('Şifre         :', password);
+  console.log('Müdür hesabı hazır:', manager.studentId);
 }
 
 main()

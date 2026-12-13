@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 
+// Bearer token'ı doğrular ve kullanıcıyı req.user'a koyar
 export const authGuard = (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -8,10 +9,9 @@ export const authGuard = (req, res, next) => {
 
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch (err) {
-    return res.status(403).json({ message: 'Geçersiz veya süresi dolmuş oturum.' });
+    return res.status(401).json({ message: 'Geçersiz veya süresi dolmuş oturum.' });
   }
 };

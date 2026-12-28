@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
-import { Lock, User, ArrowRight, Eye, EyeOff, AlertCircle, KeyRound, CheckCircle2 } from 'lucide-react';
+import { Lock, User, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export const LoginPage = () => {
   const { login } = useAuth();
@@ -15,10 +15,6 @@ export const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   
-  // 2FA Aşaması (Usta için)
-  const [is2FA, setIs2FA] = useState(false);
-  const [smsCode, setSmsCode] = useState('');
-  const [maskedPhone, setMaskedPhone] = useState('');
 
   // Hata mesajı çıktığında 3 saniye sonra otomatik kaybolsun
   useEffect(() => {
@@ -41,37 +37,10 @@ export const LoginPage = () => {
         secret: secret.trim(),
       });
 
-      if (res.data.status === 'REQUIRE_2FA') {
-        setMaskedPhone(res.data.phoneNumber);
-        setIs2FA(true);
-      } else if (res.data.status === 'SUCCESS') {
-        await login(res.data, res.data.token);
-        navigate('/welcome'); // Doğrudan Hoş Geldiniz ekranına yönlendir
-      }
+      await login(res.data, res.data.token);
+      navigate('/welcome'); // Rolüne göre kendi paneline yönlenir
     } catch (err) {
       setError(err.response?.data?.message || 'Hatalı kullanıcı adı veya şifre.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify2FA = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    try {
-      const res = await axiosClient.post('/auth/tech/verify-sms', {
-        tc: identifier.trim(),
-        smsCode: smsCode.trim(),
-      });
-      await login(
-        { fullName: res.data.fullName, role: res.data.role, technicianId: res.data.technicianId },
-        res.data.token
-      );
-      navigate('/welcome'); // 2FA sonrası da Hoş Geldiniz ekranına yönlendir
-    } catch (err) {
-      setError(err.response?.data?.message || 'Geçersiz veya süresi dolmuş SMS kodu.');
     } finally {
       setLoading(false);
     }
@@ -121,8 +90,7 @@ export const LoginPage = () => {
             <p className="text-xs text-slate-400 mt-1">Lütfen bilgilerinizi eksiksiz girin</p>
           </div>
 
-          {!is2FA ? (
-            /* STANDART GİRİŞ FORMU */
+          {/* GİRİŞ FORMU */}
             <form onSubmit={handleLogin} className="space-y-5 flex-1 flex flex-col justify-center">
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-2 uppercase tracking-wider">
@@ -174,50 +142,6 @@ export const LoginPage = () => {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </form>
-          ) : (
-            /* USTA İÇİN 2FA SMS FORMU */
-            <form onSubmit={handleVerify2FA} className="space-y-5 flex-1 flex flex-col justify-center">
-              <div className="p-3.5 rounded-2xl bg-cyan-950/30 border border-cyan-800/40 text-xs text-cyan-300 flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span><strong>{maskedPhone}</strong> numarasına güvenlik kodu iletildi.</span>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2 text-center uppercase tracking-wider">
-                  SMS Kodu
-                </label>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 absolute left-4 top-3.5 text-slate-500" />
-                  <input
-                    type="text"
-                    maxLength={6}
-                    required
-                    placeholder="123456"
-                    value={smsCode}
-                    onChange={(e) => setSmsCode(e.target.value)}
-                    className="w-full bg-slate-950/80 border border-cyan-500/60 rounded-2xl py-3 pl-11 pr-4 text-center tracking-[0.3em] text-lg font-black text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIs2FA(false)}
-                  className="w-1/3 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
-                >
-                  Vazgeç
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-2/3 py-3 rounded-2xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs shadow-lg transition-all cursor-pointer"
-                >
-                  {loading ? 'Kontrol Ediliyor...' : 'Doğrula ve Gir'}
-                </button>
-              </div>
-            </form>
-          )}
 
         </div>
       </main>

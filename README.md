@@ -36,7 +36,6 @@
 | | Özellik | Açıklama |
 |---|---|---|
 | 🔐 | **Akıllı tek giriş** | Tek giriş ekranı; sistem müdür, usta ve müşteriyi kendisi ayırt eder |
-| 📱 | **Usta için 2 adımlı doğrulama** | Telefon + TC ile giriş, ardından SMS kodu *(SMS şu an simülasyon)* |
 | 🚗 | **Araç kaydı** | Plaka, marka, model, km, müşteri şikâyeti ve 4 yönden fotoğraf |
 | 📦 | **Depo ve raf yönetimi** | Parçalar araç tipine göre otomatik olarak doğru rafa yerleşir |
 | 👥 | **Personel yönetimi** | Usta ekleme, düzenleme; işten çıkan personel silinmez, pasife alınır |
@@ -49,7 +48,7 @@
 | Rol | Giriş | Yetkiler |
 |---|---|---|
 | **Müdür** | Okul numarası + şifre | Araç kaydı, personel, depo, raporlar |
-| **Usta** | Telefon + TC → SMS kodu | Atanan araçlar ve durum güncelleme |
+| **Usta** | Telefon + TC | Atanan araçlar ve durum güncelleme |
 | **Müşteri** | TC + araç plakası | Kendi aracının durumunu görme |
 
 ### 🔄 Servis Süreci
@@ -130,7 +129,6 @@ AnCar/
 │   │   ├── controllers/ # İş mantığı (araç, stok, personel, rapor, giriş)
 │   │   ├── middleware/  # JWT, rol kontrolü, dosya yükleme
 │   │   ├── routes/      # API uç noktaları
-│   │   └── services/    # SMS, OCR
 │   └── uploads/         # Yüklenen araç ve parça fotoğrafları
 └── frontend/
     ├── public/          # 3D modeller ve görseller
@@ -143,7 +141,7 @@ AnCar/
 
 ### 🗺️ Yol Haritası
 
-- [x] Tek noktadan akıllı giriş ve usta için SMS doğrulama
+- [x] Tek noktadan akıllı giriş
 - [x] Araç kaydı ve fotoğraf yükleme
 - [x] Depo, raf ve parça yönetimi
 - [x] Personel yönetimi
@@ -175,7 +173,6 @@ Bu projede hata ayıklama, kod düzenleme, güvenlik iyileştirmeleri, dokümant
 | | Feature | Description |
 |---|---|---|
 | 🔐 | **Smart single login** | One login screen; the system tells managers, technicians and customers apart |
-| 📱 | **2-step verification for technicians** | Phone + national ID, then an SMS code *(SMS is currently simulated)* |
 | 🚗 | **Vehicle check-in** | Plate, brand, model, mileage, customer complaint and photos from 4 sides |
 | 📦 | **Warehouse & shelf management** | Parts are automatically placed on the right shelf by vehicle type |
 | 👥 | **Staff management** | Add and edit technicians; dismissed staff are deactivated, not deleted |
@@ -188,7 +185,7 @@ Bu projede hata ayıklama, kod düzenleme, güvenlik iyileştirmeleri, dokümant
 | Role | Login | Permissions |
 |---|---|---|
 | **Manager** | Student ID + password | Vehicle check-in, staff, warehouse, reports |
-| **Technician** | Phone + national ID → SMS code | Assigned vehicles and status updates |
+| **Technician** | Phone + national ID | Assigned vehicles and status updates |
 | **Customer** | National ID + licence plate | View own vehicle's status |
 
 ### 🔄 Service Flow
@@ -241,7 +238,7 @@ npm run dev                 # http://localhost:5173
 
 ### 🗺️ Roadmap
 
-- [x] Smart single login and SMS verification for technicians
+- [x] Smart single login
 - [x] Vehicle check-in with photo upload
 - [x] Warehouse, shelf and parts management
 - [x] Staff management

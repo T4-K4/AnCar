@@ -2,29 +2,22 @@ import prisma from '../config/db.js';
 import bcrypt from 'bcryptjs';
 
 // Personelleri Listele
+const MANAGER_FIELDS = { id: true, fullName: true, phoneNumber: true, tc: true, age: true, role: true, isActive: true, createdAt: true };
+// Usta sadece devir için isim listesini görür, kişisel bilgileri görmez
+const TECH_FIELDS = { id: true, fullName: true, isActive: true };
+
 export const getAllStaff = async (req, res) => {
   try {
+    const isManager = req.user.role === 'MANAGER';
     const staff = await prisma.user.findMany({
-      where: {
-        role: 'TECHNICIAN'
-      },
-      select: {
-        id: true,
-        fullName: true,
-        phoneNumber: true,
-        tc: true,
-        age: true,
-        role: true,
-        isActive: true,
-        createdAt: true
-      },
+      where: { role: 'TECHNICIAN', ...(isManager ? {} : { isActive: true }) },
+      select: isManager ? MANAGER_FIELDS : TECH_FIELDS,
       orderBy: { createdAt: 'desc' }
     });
-
     return res.status(200).json({ success: true, data: staff });
   } catch (error) {
     console.error('getAllStaff Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Personel listesi alınamadı.' });
   }
 };
 
@@ -80,7 +73,7 @@ export const createStaff = async (req, res) => {
     return res.status(201).json({ success: true, message: 'Personel başarıyla kaydedildi.', data: newStaff });
   } catch (error) {
     console.error('createStaff Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Sunucu hatası.' });
   }
 };
 
@@ -117,7 +110,7 @@ export const updateStaff = async (req, res) => {
     return res.status(200).json({ success: true, message: 'Personel güncellendi.', data: updated });
   } catch (error) {
     console.error('updateStaff Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Sunucu hatası.' });
   }
 };
 
@@ -135,6 +128,6 @@ export const deleteStaff = async (req, res) => {
     return res.status(200).json({ success: true, message: 'Personel pasife alındı.' });
   } catch (error) {
     console.error('deleteStaff Error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Sunucu hatası.' });
   }
 };

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useGLTF, Environment, ContactShadows } from '@react-three/drei';
+import { useGLTF, ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
+import { MENU, APP } from '../config/texts';
 import { 
   DollarSign, 
   TrendingUp, 
@@ -251,7 +252,7 @@ export const ManagerDashboard = () => {
               className="relative group px-9 py-3.5 text-xs font-mono font-bold tracking-widest text-slate-300 hover:text-amber-400 transition-all duration-300 border-r border-slate-800/80 cursor-pointer overflow-hidden flex items-center gap-2.5"
             >
               <PlusCircle className="w-4 h-4 text-amber-500 group-hover:rotate-90 group-hover:scale-110 transition-all duration-300" />
-              <span className="relative z-10">ARAÇ KAYIT</span>
+              <span className="relative z-10">{MENU.register}</span>
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-amber-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 shadow-[0_0_8px_#f59e0b]"></div>
             </button>
 
@@ -262,7 +263,7 @@ export const ManagerDashboard = () => {
               }`}
             >
               <Wrench className="w-4 h-4" />
-              <span className="relative z-10">GARAJ</span>
+              <span className="relative z-10">{MENU.garage}</span>
               {activeTab === 'GARAJ' && <div className="absolute top-0 left-0 right-0 h-[2px] bg-amber-400 shadow-[0_0_10px_#f59e0b]"></div>}
             </button>
 
@@ -273,7 +274,7 @@ export const ManagerDashboard = () => {
               }`}
             >
               <Boxes className="w-4 h-4" />
-              <span className="relative z-10">DEPO</span>
+              <span className="relative z-10">{MENU.depot}</span>
               {activeTab === 'DEPO' && <div className="absolute top-0 left-0 right-0 h-[2px] bg-amber-400 shadow-[0_0_10px_#f59e0b]"></div>}
             </button>
           </div>
@@ -320,7 +321,7 @@ export const ManagerDashboard = () => {
               }`}
             >
               <Users className="w-4 h-4" />
-              <span className="relative z-10">PERSONEL</span>
+              <span className="relative z-10">{MENU.staff}</span>
               {activeTab === 'PERSONEL' && <div className="absolute top-0 left-0 right-0 h-[2px] bg-amber-400 shadow-[0_0_10px_#f59e0b]"></div>}
             </button>
 
@@ -331,7 +332,7 @@ export const ManagerDashboard = () => {
               }`}
             >
               <Activity className="w-4 h-4" />
-              <span className="relative z-10">RAPOR</span>
+              <span className="relative z-10">{MENU.report}</span>
               {activeTab === 'RAPOR' && <div className="absolute top-0 left-0 right-0 h-[2px] bg-amber-400 shadow-[0_0_10px_#f59e0b]"></div>}
             </button>
 
@@ -340,7 +341,7 @@ export const ManagerDashboard = () => {
               className="relative group px-9 py-3.5 text-xs font-mono font-bold tracking-widest text-rose-400 hover:text-rose-300 transition-all duration-300 cursor-pointer overflow-hidden flex items-center gap-2"
             >
               <LogOut className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              <span className="relative z-10">ÇIKIŞ</span>
+              <span className="relative z-10">{MENU.logout}</span>
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-rose-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 shadow-[0_0_10px_#f43f5e]"></div>
             </button>
           </div>
@@ -372,7 +373,13 @@ export const ManagerDashboard = () => {
                   <spotLight position={[10, 15, 10]} angle={0.3} penumbra={1} intensity={2.5} />
                   <directionalLight position={[-10, 10, -5]} intensity={2.0} color="#38bdf8" />
                   <directionalLight position={[10, -5, 5]} intensity={1.5} color="#f59e0b" />
-                  <Environment preset="city" />
+                  {/* Yansımalar için ışık ortamı tarayıcıda üretilir, internetten dosya indirilmez */}
+                  <Environment resolution={256}>
+                    <Lightformer intensity={2} position={[0, 5, -9]} scale={[10, 10, 1]} />
+                    <Lightformer intensity={2} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[10, 2, 1]} />
+                    <Lightformer intensity={2} position={[5, 1, 1]} rotation-y={-Math.PI / 2} scale={[10, 2, 1]} />
+                    <Lightformer intensity={1} color="#38bdf8" position={[0, 3, 6]} scale={[10, 3, 1]} />
+                  </Environment>
 
                   <Suspense fallback={null}>
                     <CarModel rotationY={carRotationAngle} />
@@ -401,7 +408,7 @@ export const ManagerDashboard = () => {
             >
               <div className="inline-flex items-center gap-2.5 px-5 py-1.5 rounded-full bg-[#0c1626]/85 border border-cyan-500/40 text-cyan-300 text-[11px] font-mono tracking-[0.28em] uppercase shadow-[0_0_20px_rgba(6,182,212,0.35)] backdrop-blur-md mb-2">
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-                <span>Next-Gen Automotive Control Hub</span>
+                <span>{APP.managerBadge}</span>
               </div>
 
               <h1 
@@ -410,12 +417,12 @@ export const ManagerDashboard = () => {
                   filter: 'drop-shadow(0 0 25px rgba(6, 182, 212, 0.45)) drop-shadow(0 0 45px rgba(245, 158, 11, 0.25))'
                 }}
               >
-                AnCar Araç Servis Kontrolüne Hoş Geldiniz
+                {APP.managerTitle}
               </h1>
 
               <div className="flex items-center justify-center gap-2 mt-2 text-xs font-mono text-slate-400">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                <span>Farenin tekerleğini aşağı kaydırarak sistemi keşfedin</span>
+                <span>{APP.managerHint}</span>
                 <ChevronDown className="w-4 h-4 text-amber-400 animate-bounce" />
               </div>
             </div>

@@ -104,6 +104,6 @@ export const getTechnicianAnalytics = async (req, res) => {
       delivered: count('DELIVERED')
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Sunucu hatası.' });
   }
 };

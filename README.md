@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/durum%20%2F%20status-ara%20sunum%20%2F%20midterm-f5b324?style=flat-square" />
+  <img src="https://img.shields.io/badge/durum%20%2F%20status-final-f5b324?style=flat-square" />
   <img src="https://img.shields.io/badge/Ankara%20%C3%9Cniversitesi-D%C3%B6nem%20Bitirme%20Projesi-14287f?style=flat-square" />
 </p>
 
@@ -49,8 +49,8 @@
 | Rol | Giriş | Yetkiler |
 |---|---|---|
 | **Müdür** | Okul numarası + şifre | Araç kaydı, personel, depo, raporlar |
-| **Usta** | Telefon + TC → SMS kodu | Atanan araçlar ve durum güncelleme *(final)* |
-| **Müşteri** | TC + araç plakası | Kendi aracının durumunu görme *(final)* |
+| **Usta** | Telefon + TC → SMS kodu | Atanan araçlar ve durum güncelleme |
+| **Müşteri** | TC + araç plakası | Kendi aracının durumunu görme |
 
 ### 🔄 Servis Süreci
 
@@ -77,7 +77,7 @@ cd backend
 npm install
 cp .env.example .env        # .env içindeki değerleri doldur
 npx prisma generate
-npx prisma db push          # veritabanı tablolarını oluşturur
+npx prisma db push          # veritabanı tablolarını oluşturur / günceller
 npm run prisma:seed         # müdür hesabını oluşturur
 npm run dev                 # http://localhost:5000
 
@@ -129,10 +129,10 @@ AnCar/
 - [x] Depo, raf ve parça yönetimi
 - [x] Personel yönetimi
 - [x] Rapor çarkı ve rol bazlı yetkilendirme
-- [ ] Usta paneli: atanan araçlar ve durum güncelleme
-- [ ] Kullanılan parçanın stoktan düşmesi, işçilik ve toplam ücret hesabı
-- [ ] Ustalar arası araç transferi
-- [ ] Müşterinin aracını canlı takip etmesi
+- [x] Usta paneli: atanan araçlar ve durum güncelleme
+- [x] Kullanılan parçanın stoktan düşmesi, işçilik ve toplam ücret hesabı
+- [x] Ustalar arası araç transferi
+- [x] Müşterinin aracını canlı takip etmesi
 - [ ] Backend'in internette yayınlanması
 
 ### 🤖 Yapay Zekâ Beyanı
@@ -169,8 +169,8 @@ Bu projede hata ayıklama, kod düzenleme, güvenlik iyileştirmeleri, dokümant
 | Role | Login | Permissions |
 |---|---|---|
 | **Manager** | Student ID + password | Vehicle check-in, staff, warehouse, reports |
-| **Technician** | Phone + national ID → SMS code | Assigned vehicles and status updates *(final)* |
-| **Customer** | National ID + licence plate | View own vehicle's status *(final)* |
+| **Technician** | Phone + national ID → SMS code | Assigned vehicles and status updates |
+| **Customer** | National ID + licence plate | View own vehicle's status |
 
 ### 🔄 Service Flow
 
@@ -227,10 +227,10 @@ npm run dev                 # http://localhost:5173
 - [x] Warehouse, shelf and parts management
 - [x] Staff management
 - [x] Report wheel and role-based authorization
-- [ ] Technician panel: assigned vehicles and status updates
-- [ ] Deducting used parts from stock, labour and total price calculation
-- [ ] Vehicle transfers between technicians
-- [ ] Live vehicle tracking for customers
+- [x] Technician panel: assigned vehicles and status updates
+- [x] Deducting used parts from stock, labour and total price calculation
+- [x] Vehicle transfers between technicians
+- [x] Live vehicle tracking for customers
 - [ ] Deploying the backend online
 
 ### 🤖 AI Disclosure

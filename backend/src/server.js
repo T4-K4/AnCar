@@ -10,11 +10,12 @@ import vehicleRoutes from './routes/vehicleRoutes.js';
 import stockRoutes from './routes/stockRoutes.js';
 import staffRoutes from './routes/staffRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import { securityHeaders, errorHandler } from './middleware/security.js';
 
 dotenv.config();
 
-if (!process.env.JWT_SECRET) {
-  console.error('JWT_SECRET tanımlı değil. backend/.env dosyasını kontrol et.');
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET tanımlı değil ya da 32 karakterden kısa. backend/.env dosyasını kontrol et.');
   process.exit(1);
 }
 
@@ -25,12 +26,11 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors({
-  origin: 'http://localhost:5173',
-  credentials: true
-}));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.disable('x-powered-by');
+app.use(securityHeaders);
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // Uploads klasörünü garantiye al: Eğer yoksa oluştur
 const uploadsDir = path.join(__dirname, '../uploads');
@@ -52,6 +52,9 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/reports', reportRoutes);
+
+// Hata yakalayıcı en sonda olmalı
+app.use(errorHandler);
 
 // Sunucuyu Dinlemeye Başla
 app.listen(PORT, () => {

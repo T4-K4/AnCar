@@ -10,7 +10,8 @@ export const createWarehouse = async (req, res) => {
     });
     res.status(201).json({ message: 'Depo başarıyla oluşturuldu.', warehouse });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -28,7 +29,8 @@ export const getAllWarehousesWithShelves = async (req, res) => {
     });
     res.json(warehouses);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -83,7 +85,8 @@ export const addPartToStock = async (req, res) => {
 
     res.status(201).json({ message: 'Parça başarıyla rafa yerleştirildi.', part, shelf });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -103,7 +106,8 @@ export const searchParts = async (req, res) => {
     });
     res.json(parts);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -172,6 +176,10 @@ export const updatePart = async (req, res) => {
 export const deletePart = async (req, res) => {
   try {
     const { id } = req.params;
+    const usedCount = await prisma.usedPart.count({ where: { partId: id } });
+    if (usedCount > 0) {
+      return res.status(400).json({ message: 'Bu parça araçlarda kullanıldığı için silinemez. Stok adedini 0 yapabilirsiniz.' });
+    }
     await prisma.part.delete({ where: { id } });
     res.json({ message: 'Parça başarıyla depodan silindi.' });
   } catch (err) {

@@ -1,131 +1,140 @@
 import React, { useState, useEffect } from 'react';
+import { Search, UserCog, PackageCheck } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
-import { 
-  Car, 
-  Search, 
-  Clock, 
-  Wrench, 
-  CheckCircle, 
-  AlertCircle 
-} from 'lucide-react';
+import { STATUS, TEXT } from '../../config/texts';
+import { money, date } from '../../config/format';
+import { StatusBadge } from '../shared/StatusBadge';
+
+const FILTERS = ['ALL', 'QUEUED', 'IN_PROGRESS', 'ON_HOLD', 'READY_FOR_DELIVERY', 'DELIVERED'];
 
 export const GarageView = () => {
   const [vehicles, setVehicles] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [technicians, setTechnicians] = useState([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('ALL');
+  const [error, setError] = useState('');
 
-  const fetchVehicles = async () => {
-    setLoading(true);
-    try {
-      const res = await axiosClient.get('/vehicles');
-      setVehicles(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error('Araçlar yüklenemedi:', err);
-    } finally {
-      setLoading(false);
-    }
+  const load = async () => {
+    const [v, s] = await Promise.all([axiosClient.get('/vehicles'), axiosClient.get('/staff')]);
+    setVehicles(v.data);
+    setTechnicians((s.data.data || []).filter((t) => t.isActive));
   };
 
   useEffect(() => {
-    fetchVehicles();
+    load().catch(() => setError('Araçlar yüklenemedi.'));
   }, []);
 
-  const filteredVehicles = vehicles.filter(v => {
-    const matchSearch = 
-      (v.plate || '').toLowerCase().includes(search.toLowerCase()) ||
-      (v.brand || '').toLowerCase().includes(search.toLowerCase()) ||
-      (v.model || '').toLowerCase().includes(search.toLowerCase());
+  // Sunucuya istek atar, hata olursa mesajı gösterir, sonra listeyi yeniler
+  const run = async (request) => {
+    setError('');
+    try {
+      await request();
+      await load();
+    } catch (err) {
+      setError(err.response?.data?.message || 'İşlem başarısız.');
+    }
+  };
 
-    const matchFilter = filter === 'ALL' ? true : v.status === filter;
-    return matchSearch && matchFilter;
-  });
+  const assign = (id, technicianId) => run(() => axiosClient.put(`/vehicles/${id}/assign`, { technicianId }));
+  const deliver = (id) => run(() => axiosClient.put(`/vehicles/${id}/status`, { status: 'DELIVERED' }));
+
+  const q = search.toLowerCase();
+  const list = vehicles.filter(
+    (v) =>
+      (filter === 'ALL' || v.status === filter) &&
+      `${v.plate} ${v.brand} ${v.model}`.toLowerCase().includes(q)
+  );
 
   return (
     <div className="space-y-6">
-      {/* Üst Filtre & Arama */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0b101c] p-5 rounded-3xl border border-slate-800 shadow-xl">
-        <div>
-          <span className="text-xs font-mono text-amber-400 uppercase tracking-widest font-black block mb-1">
-            GARAJ & ATÖLYE
-          </span>
-          <h3 className="text-xl font-black text-white">
-            Servisteki Araçlar ({filteredVehicles.length})
-          </h3>
-        </div>
-
-        <div className="flex gap-2">
-          {['ALL', 'QUEUED', 'IN_PROGRESS', 'READY_FOR_DELIVERY'].map((st) => (
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0b101c] p-5 rounded-3xl border border-slate-800">
+        <h3 className="text-xl font-black text-white">
+          {TEXT.garageTitle} ({list.length})
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {FILTERS.map((st) => (
             <button
               key={st}
               onClick={() => setFilter(st)}
-              className={`px-3 py-2 rounded-xl text-xs font-mono font-bold transition-all border cursor-pointer ${
+              className={`px-3 py-2 rounded-xl text-xs font-mono font-bold border ${
                 filter === st
                   ? 'bg-amber-500/20 text-amber-400 border-amber-500/50'
                   : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800'
               }`}
             >
-              {st === 'ALL' ? 'Tümü' :
-               st === 'QUEUED' ? 'Sırada' :
-               st === 'IN_PROGRESS' ? 'İşlemde' : 'Hazır'}
+              {st === 'ALL' ? 'Tümü' : STATUS[st].label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Arama Barı */}
       <div className="relative">
         <Search className="w-5 h-5 absolute left-4 top-3.5 text-slate-500" />
         <input
-          type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Plaka, marka veya model ara..."
-          className="w-full bg-[#0b101c] border border-slate-800 rounded-2xl pl-12 pr-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-amber-400 font-mono"
+          placeholder={TEXT.searchVehicle}
+          className="w-full bg-[#0b101c] border border-slate-800 rounded-2xl pl-12 pr-4 py-3 text-sm text-white outline-none focus:border-amber-400 font-mono"
         />
       </div>
 
-      {/* Araç Kartları Listesi */}
-      {loading ? (
-        <div className="py-16 text-center text-slate-400 font-mono">Araçlar yükleniyor...</div>
-      ) : filteredVehicles.length === 0 ? (
+      {error && <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-sm">{error}</div>}
+
+      {list.length === 0 ? (
         <div className="py-16 text-center text-slate-500 font-mono bg-[#0b101c] rounded-3xl border border-slate-800">
-          Kayıtlı veya filtreye uyan araç bulunamadı.
+          {TEXT.noVehicle}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredVehicles.map((v) => (
-            <div 
-              key={v.id}
-              className="bg-[#0b101c] border border-slate-800 rounded-3xl p-5 flex flex-col justify-between shadow-xl space-y-4"
-            >
-              <div>
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-xl font-black font-mono text-white tracking-wider">{v.plate}</span>
-                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase border ${
-                    v.status === 'READY_FOR_DELIVERY' ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700' :
-                    v.status === 'IN_PROGRESS' ? 'bg-amber-950/60 text-amber-300 border-amber-700' :
-                    'bg-slate-900 text-slate-400 border-slate-800'
-                  }`}>
-                    {v.status === 'READY_FOR_DELIVERY' ? 'Hazır' :
-                     v.status === 'IN_PROGRESS' ? 'Tamirde' : 'Sırada'}
-                  </span>
+          {list.map((v) => (
+            <div key={v.id} className="bg-[#0b101c] border border-slate-800 rounded-3xl p-5 flex flex-col gap-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="text-xl font-black font-mono text-white tracking-wider">{v.plate}</p>
+                  <p className="text-sm font-bold text-slate-300">{v.brand} {v.model}</p>
+                  <p className="text-xs text-slate-500 font-mono">{v.km} KM · {date(v.createdAt)}</p>
                 </div>
-
-                <h4 className="text-sm font-bold text-slate-300">{v.brand} {v.model}</h4>
-                <p className="text-xs text-slate-500 font-mono mt-1">{v.km} KM</p>
-
-                {v.customerComplaint && (
-                  <div className="mt-3 p-3 bg-slate-900/60 rounded-2xl border border-slate-800 text-xs text-slate-300">
-                    <strong className="text-amber-400 font-mono block mb-1 text-[11px]">Şikayet / Not:</strong>
-                    {v.customerComplaint}
-                  </div>
-                )}
+                <StatusBadge status={v.status} />
               </div>
 
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono">
-                <span>Giriş: {new Date(v.createdAt).toLocaleDateString('tr-TR')}</span>
-                <span className="text-amber-400 font-bold">{v.customerPhone}</span>
+              {v.customerComplaint && (
+                <p className="p-3 bg-slate-900/60 rounded-2xl border border-slate-800 text-xs text-slate-300">
+                  <strong className="text-amber-400 font-mono">{TEXT.complaint}: </strong>
+                  {v.customerComplaint}
+                </p>
+              )}
+
+              <div className="mt-auto pt-3 border-t border-slate-800 space-y-3 text-xs font-mono">
+                {/* Usta ataması: teslim edilmemiş her araçta değiştirilebilir */}
+                <label className="flex items-center gap-2 text-slate-400">
+                  <UserCog className="w-4 h-4 text-amber-400 shrink-0" />
+                  {v.status === 'DELIVERED' ? (
+                    <span>{v.technician?.fullName || TEXT.unassigned}</span>
+                  ) : (
+                    <select
+                      value={v.technicianId || ''}
+                      onChange={(e) => e.target.value && assign(v.id, e.target.value)}
+                      className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"
+                    >
+                      <option value="">{TEXT.assignPlaceholder}</option>
+                      {technicians.map((t) => (
+                        <option key={t.id} value={t.id}>{t.fullName}</option>
+                      ))}
+                    </select>
+                  )}
+                </label>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-amber-400 font-bold">{money(v.totalPrice)}</span>
+                  {v.status === 'READY_FOR_DELIVERY' && (
+                    <button
+                      onClick={() => deliver(v.id)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                    >
+                      <PackageCheck className="w-4 h-4" /> {TEXT.deliver}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}

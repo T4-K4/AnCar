@@ -27,7 +27,8 @@ export const managerLogin = async (req, res) => {
 
     res.json({ token, role: user.role, fullName: user.fullName });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -64,7 +65,8 @@ export const technicianRequestLogin = async (req, res) => {
     await sendSMS(tech.phoneNumber, `AnCar Personel Giriş Kodunuz: ${smsCode}`);
     res.json({ message: 'Doğrulama SMS kodu telefonunuza gönderildi.' });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -72,8 +74,9 @@ export const technicianRequestLogin = async (req, res) => {
 export const technicianVerifySms = async (req, res) => {
   const { tc, smsCode } = req.body;
   try {
-    const tech = await prisma.user.findFirst({ 
-      where: { tc, role: 'TECHNICIAN' } 
+    // Usta giriş ekranında TC'yi ya da telefonu yazmış olabilir
+    const tech = await prisma.user.findFirst({
+      where: { role: 'TECHNICIAN', OR: [{ tc }, { phoneNumber: tc }] }
     });
 
     if (!tech) {
@@ -101,7 +104,8 @@ export const technicianVerifySms = async (req, res) => {
 
     res.json({ token, role: tech.role, fullName: tech.fullName, technicianId: tech.id });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -126,7 +130,8 @@ export const customerLogin = async (req, res) => {
 
     res.json({ token, role: 'CUSTOMER', vehicleId: vehicle.id, plate: cleanPlate });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };
 
@@ -200,8 +205,10 @@ export const unifiedLogin = async (req, res) => {
 
     // 3. MÜŞTERİ SORGUSU (TC + Plaka)
     const cleanPlate = cleanSecret.replace(/\s+/g, '').toUpperCase();
+    // Aynı araç birden fazla kez servise gelmiş olabilir, en son kayıt gösterilir
     const vehicle = await prisma.vehicle.findFirst({
-      where: { customerTc: cleanIdentifier, plate: cleanPlate }
+      where: { customerTc: cleanIdentifier, plate: cleanPlate },
+      orderBy: { createdAt: 'desc' }
     });
 
     if (vehicle) {
@@ -223,6 +230,7 @@ export const unifiedLogin = async (req, res) => {
     return res.status(401).json({ message: 'Girdiğiniz bilgilerle eşleşen kullanıcı bulunamadı.' });
   } catch (error) {
     console.error('Login Hatası:', error);
-    res.status(500).json({ error: error.message });
+    console.error(error);
+    res.status(500).json({ message: 'Sunucu hatası.' });
   }
 };

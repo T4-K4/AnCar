@@ -1,7 +1,8 @@
 import axios from 'axios';
+import { API_URL } from '../config/env';
 
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: API_URL,
 });
 
 axiosClient.interceptors.request.use((config) => {

@@ -1,66 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import axiosClient from '../../api/axiosClient';
 import { ArrowRightLeft, Check, X } from 'lucide-react';
+import axiosClient from '../../api/axiosClient';
 
-export const PendingTransfers = ({ onActionComplete }) => {
+// Ustaya gelen devir talepleri. Talep yoksa hiçbir şey göstermez.
+export const PendingTransfers = ({ onChange }) => {
   const [transfers, setTransfers] = useState([]);
 
-  const fetchTransfers = async () => {
-    try {
-      const res = await axiosClient.get('/vehicles/transfers/pending');
-      setTransfers(res.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const load = () => axiosClient.get('/vehicles/transfers/pending').then((res) => setTransfers(res.data));
 
   useEffect(() => {
-    fetchTransfers();
+    load();
   }, []);
 
-  const handleRespond = async (transferId, accept) => {
-    try {
-      await axiosClient.put(`/vehicles/transfer/${transferId}/respond`, { accept });
-      fetchTransfers();
-      if (onActionComplete) onActionComplete();
-    } catch (err) {
-      alert('İşlem başarısız');
-    }
+  const respond = async (id, accept) => {
+    await axiosClient.put(`/vehicles/transfer/${id}/respond`, { accept });
+    await load();
+    onChange?.();
   };
 
   if (transfers.length === 0) return null;
 
   return (
-    <div className="bg-cyan-950/40 border border-cyan-800/80 p-4 rounded-2xl mb-6">
-      <div className="flex items-center gap-2 mb-3 text-cyan-300 font-bold text-xs uppercase tracking-wider">
-        <ArrowRightLeft className="w-4 h-4 text-cyan-400" />
-        Size Devredilmek İstenen Araçlar Var ({transfers.length})
-      </div>
-      <div className="space-y-2">
-        {transfers.map((t) => (
-          <div key={t.id} className="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-700">
-            <div className="text-xs">
-              <span className="font-mono font-bold text-white px-2 py-0.5 bg-slate-800 rounded">{t.vehicle.plate}</span>
-              <span className="text-slate-300 ml-2">{t.vehicle.brand} {t.vehicle.model}</span>
-              <span className="text-slate-400 ml-2 text-[11px]">({t.fromTechnician.fullName} ustadan)</span>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => handleRespond(t.id, true)}
-                className="flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold"
-              >
-                <Check className="w-3.5 h-3.5" /> Kabul Et
-              </button>
-              <button
-                onClick={() => handleRespond(t.id, false)}
-                className="flex items-center gap-1 px-3 py-1 bg-rose-700 hover:bg-rose-600 text-white rounded-lg text-xs font-semibold"
-              >
-                <X className="w-3.5 h-3.5" /> Reddet
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="bg-cyan-950/40 border border-cyan-800/80 p-4 rounded-2xl space-y-2">
+      <p className="flex items-center gap-2 text-cyan-300 font-bold text-xs uppercase tracking-wider">
+        <ArrowRightLeft className="w-4 h-4" /> Size devredilmek istenen araçlar ({transfers.length})
+      </p>
+      {transfers.map((t) => (
+        <div key={t.id} className="flex flex-wrap justify-between items-center gap-2 bg-slate-900/80 p-3 rounded-xl border border-slate-700 text-xs">
+          <span>
+            <b className="font-mono text-white">{t.vehicle.plate}</b>
+            <span className="text-slate-300 ml-2">{t.vehicle.brand} {t.vehicle.model}</span>
+            <span className="text-slate-500 ml-2">({t.fromTechnician.fullName})</span>
+          </span>
+          <span className="flex gap-2">
+            <button onClick={() => respond(t.id, true)} className="flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 rounded-lg font-semibold">
+              <Check className="w-3.5 h-3.5" /> Kabul Et
+            </button>
+            <button onClick={() => respond(t.id, false)} className="flex items-center gap-1 px-3 py-1 bg-rose-700 hover:bg-rose-600 rounded-lg font-semibold">
+              <X className="w-3.5 h-3.5" /> Reddet
+            </button>
+          </span>
+        </div>
+      ))}
     </div>
   );
 };

@@ -20,21 +20,23 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
+    // Uzantı kullanıcının dosya adından değil, kabul edilen türden alınır
+    cb(null, `${file.fieldname}-${uniqueSuffix}${ALLOWED[file.mimetype]}`);
   }
 });
 
-// Sadece resim dosyalarını kabul et
+// Sadece bu resim türleri kabul edilir (SVG gibi kod içerebilen türler kapalı)
+const ALLOWED = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/avif': '.avif' };
+
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('image/')) cb(null, true);
-  else cb(new Error('Sadece resim dosyası yüklenebilir.'));
+  if (ALLOWED[file.mimetype]) cb(null, true);
+  else cb(new Error('Sadece JPG, PNG, WEBP veya AVIF resim yüklenebilir.'));
 };
 
 export const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 10 * 1024 * 1024 }
+  limits: { fileSize: 5 * 1024 * 1024, files: 4 }
 });
 
 // Veritabanına "parts/dosya.png" gibi klasörüyle birlikte kaydedilecek yol

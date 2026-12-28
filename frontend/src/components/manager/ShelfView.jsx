@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axiosClient from '../../api/axiosClient';
+import { uploadUrl } from '../../config/env';
 import { 
   Warehouse, 
   Layers, 
@@ -18,7 +19,7 @@ import {
 const resolvePhotoUrl = (photoUrl) => {
   if (!photoUrl) return 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80';
   if (photoUrl.startsWith('http')) return photoUrl;
-  return `http://localhost:5000/uploads/${photoUrl}`;
+  return uploadUrl(photoUrl);
 };
 
 // Yıl Listesi (Günümüzden 1995'e kadar)

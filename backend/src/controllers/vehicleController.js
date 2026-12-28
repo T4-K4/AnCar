@@ -168,6 +168,37 @@ export const getMyVehicles = async (req, res) => {
   }
 };
 
+// Henüz kimseye atanmamış, sıradaki araçlar
+export const getAvailableVehicles = async (req, res) => {
+  try {
+    const vehicles = await prisma.vehicle.findMany({
+      where: { technicianId: null, status: 'QUEUED' },
+      select: { id: true, plate: true, brand: true, model: true, km: true, customerComplaint: true, status: true, createdAt: true },
+      orderBy: { createdAt: 'asc' }
+    });
+    res.json(vehicles);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Araçlar alınamadı.' });
+  }
+};
+
+// Usta boştaki aracı kendi üzerine alır. Aynı anda iki usta denerse sadece biri alabilir.
+export const claimVehicle = async (req, res) => {
+  try {
+    const { count } = await prisma.vehicle.updateMany({
+      where: { id: req.params.id, technicianId: null, status: 'QUEUED' },
+      data: { technicianId: req.user.id }
+    });
+    if (count === 0) return res.status(400).json({ message: 'Bu araç artık boşta değil.' });
+    const vehicle = await prisma.vehicle.findUnique({ where: { id: req.params.id }, include: vehicleDetailInclude });
+    res.json(vehicle);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Araç alınamadı.' });
+  }
+};
+
 // Durum değiştirme (usta: iş akışı, müdür: teslim)
 export const updateVehicleStatus = async (req, res) => {
   try {

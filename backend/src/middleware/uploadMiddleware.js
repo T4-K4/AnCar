@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // backend/uploads klasörü (server.js de aynı klasörü dışarı açar)
-const UPLOADS_ROOT = path.join(__dirname, '../../uploads');
+const UPLOADS_ROOT = process.env.UPLOAD_DIR || path.join(__dirname, '../../uploads');
 
 // Parça fotoğrafı 'photo' alanıyla, araç fotoğrafları 'photoFront' vb. alanlarla gelir
 export const getSubFolder = (fieldname) => (fieldname === 'photo' ? 'parts' : 'vehicles');

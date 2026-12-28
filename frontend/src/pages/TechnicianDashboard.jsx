@@ -10,9 +10,24 @@ import { PendingTransfers } from '../components/technician/PendingTransfers';
 export const TechnicianDashboard = () => {
   const { user, logout } = useAuth();
   const [vehicles, setVehicles] = useState([]);
+  const [available, setAvailable] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
 
-  const load = () => axiosClient.get('/vehicles/my').then((res) => setVehicles(res.data));
+  const load = () =>
+    Promise.all([axiosClient.get('/vehicles/my'), axiosClient.get('/vehicles/available')]).then(([my, free]) => {
+      setVehicles(my.data);
+      setAvailable(free.data);
+    });
+
+  // Boştaki aracı üstlen ve hemen çalışma alanında aç
+  const claim = async (id) => {
+    try {
+      await axiosClient.put(`/vehicles/${id}/claim`);
+      setSelectedId(id);
+    } finally {
+      load();
+    }
+  };
 
   useEffect(() => {
     load();
@@ -61,6 +76,26 @@ export const TechnicianDashboard = () => {
             {vehicles.map((v) => (
               <VehicleQueueCard key={v.id} vehicle={v} active={v.id === selectedId} onClick={() => setSelectedId(v.id)} />
             ))}
+
+            {available.length > 0 && (
+              <>
+                <p className="pt-4 text-xs font-mono text-slate-400 uppercase tracking-widest">
+                  {TEXT.available} ({available.length})
+                </p>
+                {available.map((v) => (
+                  <div key={v.id} className="p-4 rounded-2xl border border-dashed border-slate-700 bg-[#0b101c]">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="font-mono font-black tracking-wider">{v.plate}</span>
+                      <button onClick={() => claim(v.id)} className="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold">
+                        {TEXT.claim}
+                      </button>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">{v.brand} {v.model} · {v.km} KM</p>
+                    {v.customerComplaint && <p className="text-xs text-slate-500 mt-1">{v.customerComplaint}</p>}
+                  </div>
+                ))}
+              </>
+            )}
           </aside>
 
           {selected ? (

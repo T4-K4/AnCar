@@ -57,6 +57,8 @@ export const TEXT = {
   deliver: 'Teslim Et',
   complaint: 'Şikâyet',
   myVehicles: 'Üzerimdeki Araçlar',
+  available: 'Boştaki Araçlar',
+  claim: 'Üstlen',
   noMyVehicles: 'Şu an size atanmış araç yok.',
   selectVehicle: 'Çalışmak için soldan bir araç seçin.',
   note: 'Usta Notu',

@@ -5,6 +5,8 @@ import {
   getVehicleById,
   assignTechnician,
   getMyVehicles,
+  getAvailableVehicles,
+  claimVehicle,
   updateVehicleStatus,
   updateWorkDetails,
   addUsedPart,
@@ -28,6 +30,7 @@ const staff = roleGuard('MANAGER', 'TECHNICIAN');
 
 // Sabit adresler, /:id'den önce tanımlanmalı
 router.get('/my', technician, getMyVehicles);
+router.get('/available', technician, getAvailableVehicles);
 router.get('/transfers/pending', technician, getPendingTransfers);
 router.put('/transfer/:transferId/respond', technician, respondTransfer);
 router.get('/customer/:id', roleGuard('CUSTOMER'), getCustomerVehicle);
@@ -44,6 +47,7 @@ router.put('/:id/assign', manager, assignTechnician);
 
 // Usta (durum değişikliğini müdür de teslim için kullanır)
 router.get('/:id', staff, getVehicleById);
+router.put('/:id/claim', technician, claimVehicle);
 router.put('/:id/status', staff, updateVehicleStatus);
 router.put('/:id/work', technician, updateWorkDetails);
 router.post('/:id/parts', technician, addUsedPart);

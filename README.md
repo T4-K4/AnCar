@@ -87,6 +87,25 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
+### 🌍 Yayına Alma (Railway)
+
+Uygulama tek bir sunucu olarak yayınlanır: backend hem API'yi hem derlenmiş frontend'i hem de yüklenen fotoğrafları sunar.
+
+1. GitHub reposunu Railway'de yeni proje olarak bağla (kök klasör; `package.json` içindeki `build` ve `start` komutları otomatik çalışır).
+2. Servise bir **Volume** ekle, bağlama yolu: `/data`
+3. Servisin **Variables** bölümüne ekle:
+
+| Değişken | Değer |
+|---|---|
+| `DATABASE_URL` | `file:/data/ancar.db` |
+| `UPLOAD_DIR` | `/data/uploads` |
+| `JWT_SECRET` | 64 karakterlik rastgele bir anahtar |
+| `MANAGER_STUDENT_ID` / `MANAGER_PASSWORD` / `MANAGER_FULLNAME` | Müdür hesabı |
+
+4. **Settings → Networking → Generate Domain** ile site adresini al.
+
+Veritabanı ve fotoğraflar `/data` diskinde tutulduğu için yeniden başlatmada silinmez.
+
 ### ⚙️ Ortam Değişkenleri (`backend/.env`)
 
 | Değişken | Açıklama |

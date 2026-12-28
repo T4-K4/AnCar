@@ -1,0 +1,11 @@
+{
+  "name": "ancar",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix frontend install && npm --prefix frontend run build && npm --prefix backend install",
+    "start": "npm --prefix backend run start:prod"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

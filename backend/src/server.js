@@ -27,18 +27,15 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Railway gibi bir proxy arkasında gerçek kullanıcı IP'si
 app.use(securityHeaders);
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Uploads klasörünü garantiye al: Eğer yoksa oluştur
-const uploadsDir = path.join(__dirname, '../uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// Yüklenen fotoğrafları dışarı aç
+// Yüklenen fotoğraflar (yayında kalıcı diske yazılması için UPLOAD_DIR ile değiştirilebilir)
+const uploadsDir = process.env.UPLOAD_DIR || path.join(__dirname, '../uploads');
+fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
 
 // Test & Sağlık Kontrolü
@@ -52,6 +49,13 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/reports', reportRoutes);
+
+// Yayında frontend de aynı sunucudan verilir (tek link)
+const frontendDist = path.join(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get(/^(?!\/api|\/uploads).*/, (req, res) => res.sendFile(path.join(frontendDist, 'index.html')));
+}
 
 // Hata yakalayıcı en sonda olmalı
 app.use(errorHandler);
